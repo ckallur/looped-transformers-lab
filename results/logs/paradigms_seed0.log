@@ -1,0 +1,118 @@
+
+================================================================================
+P1 Retrofit (dense -> loop K=3)
+================================================================================
+  [P1 retrofit] step     0 | loss 2.2507 | loops this step  1
+  [P1 retrofit] step   250 | loss 0.4344 | loops this step  1
+  [P1 retrofit] step   500 | loss 0.4518 | loops this step  1
+  [P1 retrofit] step   750 | loss 0.4426 | loops this step  1
+  [P1 retrofit] step  1000 | loss 0.4412 | loops this step  1
+  [P1 retrofit] step  1250 | loss 0.4365 | loops this step  1
+  [P1 retrofit] step  1500 | loss 0.4415 | loops this step  1
+  [P1 retrofit] step  1750 | loss 0.4318 | loops this step  1
+  [P1 retrofit] step  2000 | loss 0.4380 | loops this step  1
+  [P1 retrofit] step  2250 | loss 0.0010 | loops this step  3
+  done in 4.4 min | compute proxy (core-block x example applications): 0.8M
+
+================================================================================
+P2 From scratch, random depth
+================================================================================
+  [P2 random-depth] step     0 | loss 2.2374 | loops this step  3
+  [P2 random-depth] step   250 | loss 0.0036 | loops this step  8
+  [P2 random-depth] step   500 | loss 0.0012 | loops this step  3
+  [P2 random-depth] step   750 | loss 0.1299 | loops this step  2
+  [P2 random-depth] step  1000 | loss 0.4480 | loops this step  1
+  [P2 random-depth] step  1250 | loss 0.0003 | loops this step  3
+  [P2 random-depth] step  1500 | loss 0.0001 | loops this step 12
+  [P2 random-depth] step  1750 | loss 0.0001 | loops this step  5
+  [P2 random-depth] step  2000 | loss 0.0001 | loops this step  3
+  [P2 random-depth] step  2250 | loss 0.0001 | loops this step  4
+  done in 8.8 min | compute proxy (core-block x example applications): 2.6M
+
+================================================================================
+P3 Loop-aware mid-training
+================================================================================
+  [P3 mid-train] step     0 | loss 2.2507 | loops this step  1
+  [P3 mid-train] step   250 | loss 0.4336 | loops this step  1
+  [P3 mid-train] step   500 | loss 0.4529 | loops this step  1
+  [P3 mid-train] step   750 | loss 0.4427 | loops this step  1
+  [P3 mid-train] step  1000 | loss 0.4415 | loops this step  1
+  [P3 mid-train] step  1250 | loss 0.6468 | loops this step  3
+  [P3 mid-train] step  1500 | loss 0.0003 | loops this step  3
+  [P3 mid-train] step  1750 | loss 0.0232 | loops this step  3
+  [P3 mid-train] step  2000 | loss 0.0001 | loops this step  3
+  [P3 mid-train] step  2250 | loss 0.0001 | loops this step  3
+  done in 5.8 min | compute proxy (core-block x example applications): 1.3M
+
+================================================================================
+P4a Learned exit gate (Ouro-style)
+================================================================================
+  [P4a exit-gate] step     0 | loss 2.1392 | loops this step  8
+  [P4a exit-gate] step   250 | loss -0.0749 | loops this step  8
+  [P4a exit-gate] step   500 | loss -0.0754 | loops this step  8
+  [P4a exit-gate] step   750 | loss -0.0917 | loops this step  8
+  [P4a exit-gate] step  1000 | loss -0.0996 | loops this step  8
+  [P4a exit-gate] step  1250 | loss -0.0991 | loops this step  8
+  [P4a exit-gate] step  1500 | loss -0.1003 | loops this step  8
+  [P4a exit-gate] step  1750 | loss -0.1006 | loops this step  8
+  [P4a exit-gate] step  2000 | loss -0.1006 | loops this step  8
+  [P4a exit-gate] step  2250 | loss -0.1004 | loops this step  8
+  done in 29.8 min | compute proxy (core-block x example applications): 5.1M
+
+================================================================================
+P4b Deep equilibrium (DEQ)
+================================================================================
+  [P4b DEQ] step     0 | loss 2.2656 | loops this step 21
+  [P4b DEQ] step   250 | loss 0.0034 | loops this step 25
+  [P4b DEQ] step   500 | loss 0.0003 | loops this step 25
+  [P4b DEQ] step   750 | loss 0.0000 | loops this step 25
+  [P4b DEQ] step  1000 | loss 0.0000 | loops this step 25
+  [P4b DEQ] step  1250 | loss 0.0000 | loops this step 25
+  [P4b DEQ] step  1500 | loss 0.0000 | loops this step 25
+  [P4b DEQ] step  1750 | loss 0.0000 | loops this step 25
+  [P4b DEQ] step  2000 | loss 0.0000 | loops this step 25
+  [P4b DEQ] step  2250 | loss 0.0000 | loops this step 25
+  done in 22.5 min | compute proxy (core-block x example applications): 16.0M
+
+================================================================================
+RESULTS  (exact-sequence accuracy %: all 48 cells correct)
+================================================================================
+Paradigm                                split      K=1     K=3     K=6    K=16   best K   compute
+P1 Retrofit (dense -> loop K=3)         in        60.0   100.0    89.6    14.5        3      0.8M
+P1 Retrofit (dense -> loop K=3)         OOD        0.6     0.4     6.7     1.2        6      0.8M
+P2 From scratch, random depth           in        60.0   100.0   100.0   100.0        3      2.6M
+P2 From scratch, random depth           OOD        0.0     0.4    41.0    54.2       10      2.6M
+P3 Loop-aware mid-training              in        60.0   100.0   100.0    45.9        3      1.3M
+P3 Loop-aware mid-training              OOD        0.6     0.4    20.6    19.0        8      1.3M
+P4a Learned exit gate (Ouro-style)      in        60.0   100.0   100.0    11.5        3      5.1M
+P4a Learned exit gate (Ouro-style)      OOD        0.4     0.4    21.4     0.8       10      5.1M
+P4b Deep equilibrium (DEQ)              in        20.0    20.2    40.4    82.1       24     16.0M
+P4b Deep equilibrium (DEQ)              OOD        0.4     0.5     0.6     3.6       24     16.0M
+
+P1 dense model before retrofit (K=1), acc by gap [1, 2, 4, 6, 8, 10, 12, 16, 20, 24]: [100.0, 100.0, 100.0, 0.0, 0.0, 0.0, 0.0, 0.2, 0.2, 2.5]
+
+P4a adaptive exit (threshold 0.5):
+  gap  1: mean exit loop  4.91 | farthest-cell exit loop  4.89 | acc 100.0%
+  gap  2: mean exit loop  4.84 | farthest-cell exit loop  4.61 | acc 100.0%
+  gap  4: mean exit loop  4.84 | farthest-cell exit loop  5.00 | acc 100.0%
+  gap  6: mean exit loop  4.93 | farthest-cell exit loop  5.38 | acc 100.0%
+  gap  8: mean exit loop  5.13 | farthest-cell exit loop  6.00 | acc 100.0%
+  gap 10: mean exit loop  5.27 | farthest-cell exit loop  6.12 | acc 100.0%
+  gap 12: mean exit loop  5.44 | farthest-cell exit loop  7.00 | acc   5.3%
+  gap 16: mean exit loop  5.79 | farthest-cell exit loop  7.00 | acc   1.0%
+  gap 20: mean exit loop  5.92 | farthest-cell exit loop  7.00 | acc   1.4%
+  gap 24: mean exit loop  6.19 | farthest-cell exit loop  7.00 | acc   0.8%
+
+P4b DEQ solve-to-tolerance:
+  gap  1: iterations  13 | acc 100.0%
+  gap  2: iterations  16 | acc 100.0%
+  gap  4: iterations  25 | acc 100.0%
+  gap  6: iterations  33 | acc 100.0%
+  gap  8: iterations  42 | acc 100.0%
+  gap 10: iterations  50 | acc 100.0%
+  gap 12: iterations  58 | acc 100.0%
+  gap 16: iterations  60 | acc 100.0%
+  gap 20: iterations  60 | acc 100.0%
+  gap 24: iterations  60 | acc  53.5%
+
+Saved paradigms_accuracy_heatmaps.png, paradigms_summary.png, paradigms_results.json

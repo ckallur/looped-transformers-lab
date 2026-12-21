@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Experiment 1 writes a ~1 GB merged checkpoint here by default; never commit it
+looped_qwen_compliance/
+*.safetensors
+*.pt
+.ipynb_checkpoints/
+.DS_Store

@@ -1,0 +1,7 @@
+# Tested with: Python 3.11, torch 2.16.0 (CPU), transformers 5.27.1, peft 0.22.0
+torch>=2.4          # nn.RMSNorm
+transformers>=4.56  # from_pretrained(dtype=...)
+peft>=0.17
+accelerate
+matplotlib
+numpy

@@ -1,0 +1,76 @@
+
+================================================================================
+STEP 1: From-Scratch PyTorch Looped Transformer Verification
+================================================================================
+Stored layers: 8 (2 prelude + 4 core + 2 coda) | Total params: 1,585,281
+  num_loops=1 -> effective depth  8 | params 1,585,281 | core KV last_loop: 1 slot / 128 KiB | per_loop: 1 slots / 128 KiB
+  num_loops=4 -> effective depth 20 | params 1,585,281 | core KV last_loop: 1 slot / 128 KiB | per_loop: 4 slots / 512 KiB
+  num_loops=8 -> effective depth 36 | params 1,585,281 | core KV last_loop: 1 slot / 128 KiB | per_loop: 8 slots / 1024 KiB
+  TBPTT (4 fwd, 2 grad): core[0] grad 0.0415 | fusion_gate grad 0.0022 | fusion_proj grad 0.0000 | prelude[0] grad 0.0000
+  Full BPTT (4 fwd, 4 grad): prelude[0] grad 0.0462
+
+Loading Qwen/Qwen2.5-0.5B-Instruct on cpu (torch.bfloat16)...
+
+
+
+Trainable parameters breakdown:
+trainable params: 3,742,721 || all params: 497,775,489 || trainable%: 0.7519
+  LoRA attached to 16 module groups, e.g. base_model.model.model.layers.8.core_layers.0.mlp
+
+================================================================================
+STEP 2: Probing Untrained Looped Trajectory (Baseline)
+================================================================================
+
+[Untrained Looped Qwen2.5-0.5B (Before OPSD)] Trajectory Summary across 6 loops:
+Loop   | cos(s_k-1, s_k)  | cos(h0, s_k)   | Rel Delta    | Token Isotropy
+--------------------------------------------------------------------------
+1      | 0.79059          | 0.79059        | 0.93200      | 0.49911       
+2      | 0.96815          | 0.73153        | 0.37133      | 0.52682       
+3      | 0.98774          | 0.68464        | 0.25088      | 0.52543       
+4      | 0.99229          | 0.64636        | 0.20065      | 0.51600       
+5      | 0.99418          | 0.61280        | 0.17189      | 0.50254       
+6      | 0.99530          | 0.58303        | 0.15347      | 0.48845       
+Saved plot -> step2_untrained_trajectory.png
+
+================================================================================
+STEP 3: Running On-Policy Self-Distillation (OPSD) Training
+================================================================================
+Epoch 1/5 | Avg JSD: 0.1174 | fusion_gate: -0.0001 | loop_emb norms: [0.0125, 0.0117, 0.0119]
+Epoch 2/5 | Avg JSD: 0.0881 | fusion_gate: 0.0002 | loop_emb norms: [0.0175, 0.0166, 0.017]
+Epoch 3/5 | Avg JSD: 0.0676 | fusion_gate: 0.0003 | loop_emb norms: [0.021, 0.0204, 0.0212]
+Epoch 4/5 | Avg JSD: 0.0593 | fusion_gate: 0.0003 | loop_emb norms: [0.0239, 0.0232, 0.0247]
+Epoch 5/5 | Avg JSD: 0.0738 | fusion_gate: 0.0004 | loop_emb norms: [0.0264, 0.026, 0.028]
+
+
+Saved merged checkpoint & loop_metadata.pt -> D:/looped_qwen_compliance
+
+================================================================================
+STEP 4: Reloading Merged Checkpoint & Verifying Post-OPSD Convergence
+================================================================================
+
+
+[OPSD-Trained Looped Qwen2.5-0.5B (After OPSD)] Trajectory Summary across 6 loops:
+Loop   | cos(s_k-1, s_k)  | cos(h0, s_k)   | Rel Delta    | Token Isotropy
+--------------------------------------------------------------------------
+1      | 0.79131          | 0.79131        | 0.93760      | 0.49795       
+2      | 0.96945          | 0.73419        | 0.36872      | 0.52700       
+3      | 0.98864          | 0.69013        | 0.24913      | 0.52872       
+4      | 0.99337          | 0.65501        | 0.19415      | 0.52258       
+5      | 0.99546          | 0.62600        | 0.16323      | 0.51487       
+6      | 0.99653          | 0.60076        | 0.14214      | 0.50571       
+Saved plot -> step4_trained_trajectory.png
+
+Sample Inference Output (1 loop):
+ **PARTIALLY PROVEN**
+
+**Reason:** The vendor's bid includes a portable infusion pump with a 210-minute Li-ion battery, an IPX4 casing, and TLS 1.3 encryption for data logging. However, the specifications do not explicitly mention any specific data logging feature or encryption method.
+
+Sample Inference Output (3 loops):
+ Not proven.
+
+Reason: The vendor's bid does not meet all the requirements specified in the tender specifications. Specifically, it lacks a battery backup time of at least 4 hours, which is not included in the specification. Additionally, the vendor's bid does not have an IPX4 casing that meets the requirement for splash
+
+Sample Inference Output (6 loops):
+ Yes.
+
+The vendor's bid is in the right amount of requirements for the given specification. The vendor has a portable infusion-pump that is equipped to be at 210 minutes of lithium- ion battery, and it has an IP-40, which is also certified by ISO 94. The vendor
