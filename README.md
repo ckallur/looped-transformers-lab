@@ -19,13 +19,26 @@ layers K times per token, so depth becomes an inference-time setting.
 > **Toy-scale caveat.** Experiment 2 uses a ~0.2M-parameter model on a synthetic task, trained on a laptop CPU.
 > Treat the results as hypotheses to test at scale, not as claims about billion-parameter models.
 
-Write-up: **LinkedIn article** - _link added once published_.
+Write-up: [ARTICLE.md](ARTICLE.md) (full article with all results); LinkedIn version - _link added once published_.
 
 ## Headline result
 
 ![OOD accuracy vs test-time loops, mean and range over 3 seeds](results/paradigms_seeds.png)
 
-<!-- SEED_TABLE -->
+Exact-sequence accuracy, mean over seeds 0-2 with the (min-max) range. In-dist = gaps 1-8 (the training range); OOD = gaps 10-24. Best OOD takes each seed's own best K. State change = relative change of the core state at loop 16, median over seeds. Compute = training core-block passes x examples.
+
+| Variant | In-dist, K=3 | In-dist, K=16 | Best OOD (K per seed) | State change at loop 16 | Compute |
+| --- | --- | --- | --- | --- | --- |
+| P1 Retrofit (dense -> loop K=3) | 100.0 (100-100) | 32.6 (15-48) | 11.9 (7-22) (K=6/8/12) | 6.8e-02 | 0.8M |
+| P2 From scratch, random depth | 100.0 (100-100) | 100.0 (100-100) | 68.2 (60-75) (K=10/10/8) | 6.1e-06 | 2.6M |
+| P3 Loop-aware mid-training | 100.0 (100-100) | 79.7 (46-100) | 24.1 (21-26) (K=8/16/24) | 6.6e-02 | 1.3M |
+| P4a Learned exit gate (Ouro-style) | 100.0 (100-100) | 19.2 (0-46) | 30.4 (21-41) (K=10/10/8) | 2.8e-02 | 5.1M |
+| P4b Deep equilibrium (DEQ) | 33.4 (20-40) | 86.0 (82-90) | 22.6 (13-39) (K=24/24/24) | 1.2e-02 | 16.0M |
+
+P4b solved to convergence (up to 60 iterations), mean over seeds: 100% exact on every gap up to 10, then 96.2% (gap 12), 86.2% (16), 73.9% (20) and 50.1% (24; seeds 24.8 / 53.5 / 72.1). Iterations grow from 14.7 (gap 1) to the 60 cap by gap 12.
+P4a farthest-cell exit loop: 4.7 at gap 1 vs 6.3 at gap 24, so the learned gate barely tracks difficulty.
+
+Per-seed figures: `results/paradigms_*_seed1.png`, `results/paradigms_*_seed2.png`; aggregated numbers: `results/seed_summary.json`; logs: `results/logs/`.
 
 ![Accuracy by gap length x test-time loops, seed 0](results/paradigms_accuracy_heatmaps.png)
 
