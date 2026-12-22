@@ -44,6 +44,40 @@ Per-seed figures: `results/paradigms_*_seed1.png`, `results/paradigms_*_seed2.pn
 
 ![Summary: in-distribution and OOD accuracy, convergence, adaptive depth (seed 0)](results/paradigms_summary.png)
 
+## Beyond the four paradigms (`next_level_lab.py`)
+
+Follow-up experiments that target convergence directly, on the same task, model, data streams and evaluation (3 seeds).
+P2 is retrained as a control and reproduces the published models exactly on every seed.
+
+- **Stop on convergence** (eval only): loop each sequence until its largest per-cell state change is < 0.1% (cap 64).
+- **P1c / P3c**: the P1 / P3 recipes + a convergence term (one-step fixed-point penalty + progressive loss, Bansal et al. 2022).
+- **P1+**: retrofit with K ~ U{1..6}, 20x gate/fusion learning rate, self-distillation from 2K to K loops, + the term.
+- **P2j**: random depth with a one-step implicit (Jacobian-free) gradient and a learned damping step; plain vs Anderson solving.
+- **Several attempts** (eval only): 1 / 4 / 16 noise starts at K = 12, majority vote or most-converged attempt.
+
+| Variant | In-dist, K=16 | Best OOD | OOD, stop on convergence | Loops, gap 1 -> 24 | State change, loop 16 | Compute |
+| --- | --- | --- | --- | --- | --- | --- |
+| P1 Retrofit (published) | 32.6 (15-48) | 11.9 (7-22) | - | - | 6.8e-02 | 0.8M |
+| P1c Retrofit + convergence term | 0.0 (0-0) | 2.3 (1-3) | 0.0 | 64 -> 64 (cap) | 1.3e-01 | 1.4M |
+| P1+ Better retrofit | 7.5 (0-21) | 1.9 (1-4) | 0.1 | 64 -> 64 (cap) | 7.7e-02 | 1.8M |
+| P3 Mid-training (published) | 79.7 (46-100) | 24.1 (21-26) | - | - | 6.6e-02 | 1.3M |
+| P3c Mid-training + convergence term | 74.1 (53-95) | 22.6 (21-24) | 0.0 | 64 -> 64 (cap) | 6.5e-02 | 3.0M |
+| P2 Random depth (published) | 100.0 | **68.2 (60-75)** | 57.5 (51-65) | 8.5 -> 32.7 | 6.1e-06 | 2.6M |
+| P2j Random depth, implicit gradient | 100.0 | 62.8 (58-66) | **63.7 (58-67)** | 13.5 -> 37.0 | 3.4e-04 | 3.2M |
+
+![Beyond the four paradigms, mean over 3 seeds](results/next_level/next_level_summary.png)
+
+- A convergence term does not make a fixed-depth recipe converge: P1c, P1+ and P3c never settle (every sequence hits
+  the 64-loop cap), and the term hurts accuracy. One untuned term weight (1.0).
+- Stopping on convergence works on models that converge: P2 spends 8.5 loops on easy inputs and 33 on hard ones, no gate.
+- P2j does not overthink (still rising at K = 24) and is far stronger at the extremes: stopped on convergence, 50% / 39%
+  at gaps 20 / 24 vs 13% / 2% for P2. P2 is stronger just past training (gap 12: 100% vs 74%; gap 16: 73% vs 56%).
+  Learned damping about 0.57 in every seed.
+- 16 attempts add nothing for P2 (one fixed point) and about 3 points for P2j; Anderson acceleration saves about 15% of
+  iterations on short gaps, costs more on long ones, and does not change accuracy.
+
+Full output: `results/next_level/next_level_summary.md`; per-seed JSON and logs in `results/next_level/`.
+
 ## The task (Experiment 2)
 
 ```
@@ -74,6 +108,9 @@ python looped_paradigms_lab.py --only P2             # a single variant
 python looped_paradigms_lab.py --replot              # redraw figures from results/paradigms_results.json
 python aggregate_seeds.py                            # mean and range across seeds -> results/paradigms_seeds.png
 
+python next_level_lab.py --seed 0                    # follow-up experiments, one seed (~2-3 h, mostly evaluation)
+python next_level_lab.py --aggregate                 # table + figure across seeds -> results/next_level/
+
 python looped_transformer_lab.py                     # Experiment 1 (~30 min on CPU + ~1 GB model download)
 ```
 
@@ -86,7 +123,9 @@ Experiment 1 environment variables: `LOOPED_LAB_SAVE_DIR` (where the ~1 GB merge
 looped_transformer_lab.py      Experiment 1: toy mechanics checks + Qwen2.5-0.5B OPSD retrofit, export, reload
 looped_paradigms_lab.py        Experiment 2: the five variants, evaluation grid, figures
 aggregate_seeds.py             Mean / range across seeds, seed figure
+next_level_lab.py              Follow-ups: stop on convergence, convergence term, better retrofit, implicit-gradient random depth
 results/
+  next_level/                  Follow-up results: per-seed JSON, logs, summary table, JSON and figure
   paradigms_results*.json      Raw accuracy grids, convergence curves, exit / DEQ statistics per seed
   paradigms_*.png              Figures
   seed_summary.json            Aggregated numbers used in the write-up

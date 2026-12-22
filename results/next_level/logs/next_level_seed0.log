@@ -1,0 +1,93 @@
+
+================================================================================
+P2 Random depth (published)  (seed 0)
+================================================================================
+  [P2 random-depth] step     0 | loss 2.2374 | loops this step  3
+  [P2 random-depth] step   250 | loss 0.0036 | loops this step  8
+  [P2 random-depth] step   500 | loss 0.0012 | loops this step  3
+  [P2 random-depth] step   750 | loss 0.1299 | loops this step  2
+  [P2 random-depth] step  1000 | loss 0.4480 | loops this step  1
+  [P2 random-depth] step  1250 | loss 0.0003 | loops this step  3
+  [P2 random-depth] step  1500 | loss 0.0001 | loops this step 12
+  [P2 random-depth] step  1750 | loss 0.0001 | loops this step  5
+  [P2 random-depth] step  2000 | loss 0.0001 | loops this step  3
+  [P2 random-depth] step  2250 | loss 0.0001 | loops this step  4
+  OOD acc by K [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24]: [0.0, 0.0, 0.4, 20.7, 40.5, 41.0, 58.5, 69.5, 69.4, 54.2, 56.8]
+  stop on convergence: acc by gap [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 77.9, 4.9, 1.2]
+                       loops by gap [8.6, 9.1, 12.1, 12.1, 13.8, 16.8, 21.8, 30.8, 31.5, 32.9]
+  state change at loop 16: 5.8e-06 | compute 2.6M | 27.8 min
+  matches the published P2 run: True
+
+================================================================================
+P1c Retrofit + convergence term  (seed 0)
+================================================================================
+  [P1c retrofit+conv] step     0 | loss 2.2507 | loops this step  1
+  [P1c retrofit+conv] step   250 | loss 0.4344 | loops this step  1
+  [P1c retrofit+conv] step   500 | loss 0.4518 | loops this step  1
+  [P1c retrofit+conv] step   750 | loss 0.4426 | loops this step  1
+  [P1c retrofit+conv] step  1000 | loss 0.4412 | loops this step  1
+  [P1c retrofit+conv] step  1250 | loss 0.4365 | loops this step  1
+  [P1c retrofit+conv] step  1500 | loss 0.4415 | loops this step  1
+  [P1c retrofit+conv] step  1750 | loss 0.4318 | loops this step  1
+  [P1c retrofit+conv] step  2000 | loss 0.4380 | loops this step  1
+  [P1c retrofit+conv] step  2250 | loss 0.1473 | loops this step 10
+  OOD acc by K [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24]: [0.2, 0.4, 0.4, 0.4, 0.5, 0.1, 1.2, 1.2, 0.9, 0.0, 0.0]
+  stop on convergence: acc by gap [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+                       loops by gap [64.0, 64.0, 64.0, 64.0, 64.0, 64.0, 64.0, 64.0, 64.0, 64.0]
+  state change at loop 16: 1.3e-01 | compute 1.3M | 15.3 min
+
+================================================================================
+P3c Mid-training + convergence term  (seed 0)
+================================================================================
+  [P3c mid-train+conv] step     0 | loss 2.2507 | loops this step  1
+  [P3c mid-train+conv] step   250 | loss 0.4336 | loops this step  1
+  [P3c mid-train+conv] step   500 | loss 0.4529 | loops this step  1
+  [P3c mid-train+conv] step   750 | loss 0.4427 | loops this step  1
+  [P3c mid-train+conv] step  1000 | loss 0.4415 | loops this step  1
+  [P3c mid-train+conv] step  1250 | loss 2.7975 | loops this step 10
+  [P3c mid-train+conv] step  1500 | loss 0.0340 | loops this step  6
+  [P3c mid-train+conv] step  1750 | loss 0.1425 | loops this step  5
+  [P3c mid-train+conv] step  2000 | loss 0.1321 | loops this step  8
+  [P3c mid-train+conv] step  2250 | loss 0.0019 | loops this step  8
+  OOD acc by K [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24]: [0.5, 0.9, 0.5, 20.5, 11.8, 20.5, 21.2, 23.1, 16.9, 1.2, 0.0]
+  stop on convergence: acc by gap [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+                       loops by gap [64.0, 64.0, 64.0, 64.0, 64.0, 64.0, 64.0, 64.0, 64.0, 64.0]
+  state change at loop 16: 8.3e-02 | compute 3.1M | 120.5 min
+
+================================================================================
+P1+ Better retrofit  (seed 0)
+================================================================================
+  [P1+ better retrofit] step     0 | loss 2.2507 | loops this step  1
+  [P1+ better retrofit] step   250 | loss 0.4344 | loops this step  1
+  [P1+ better retrofit] step   500 | loss 0.4518 | loops this step  1
+  [P1+ better retrofit] step   750 | loss 0.4426 | loops this step  1
+  [P1+ better retrofit] step  1000 | loss 0.4412 | loops this step  1
+  [P1+ better retrofit] step  1250 | loss 0.4365 | loops this step  1
+  [P1+ better retrofit] step  1500 | loss 0.4415 | loops this step  1
+  [P1+ better retrofit] step  1750 | loss 0.4318 | loops this step  1
+  [P1+ better retrofit] step  2000 | loss 0.4380 | loops this step  1
+  [P1+ better retrofit] step  2250 | loss 0.5253 | loops this step  8
+  OOD acc by K [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24]: [0.2, 0.7, 0.7, 0.1, 0.8, 0.1, 0.1, 0.1, 0.1, 0.0, 0.0]
+  stop on convergence: acc by gap [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+                       loops by gap [64.0, 64.0, 64.0, 64.0, 64.0, 64.0, 64.0, 64.0, 64.0, 64.0]
+  state change at loop 16: 7.6e-02 | compute 1.8M | 15.7 min
+
+================================================================================
+P2j Random depth, implicit gradient  (seed 0)
+================================================================================
+  [P2j random-depth+implicit] step     0 | loss 2.2231 | loops this step  4
+  [P2j random-depth+implicit] step   250 | loss 0.0061 | loops this step  9
+  [P2j random-depth+implicit] step   500 | loss 0.0061 | loops this step  4
+  [P2j random-depth+implicit] step   750 | loss 0.0321 | loops this step  3
+  [P2j random-depth+implicit] step  1000 | loss 0.2399 | loops this step  2
+  [P2j random-depth+implicit] step  1250 | loss 0.0012 | loops this step  4
+  [P2j random-depth+implicit] step  1500 | loss 0.0002 | loops this step 13
+  [P2j random-depth+implicit] step  1750 | loss 0.0002 | loops this step  6
+  [P2j random-depth+implicit] step  2000 | loss 0.0008 | loops this step  4
+  [P2j random-depth+implicit] step  2250 | loss 0.0002 | loops this step  5
+  OOD acc by K [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24]: [0.0, 0.0, 0.0, 1.4, 20.8, 38.2, 38.6, 43.9, 47.5, 47.1, 58.1]
+  stop on convergence: acc by gap [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 64.5, 51.0, 37.7, 36.9]
+                       loops by gap [13.4, 13.7, 15.7, 18.6, 21.2, 23.2, 24.4, 27.7, 30.9, 34.2]
+  state change at loop 16: 4.5e-04 | compute 3.2M | 23.0 min
+
+Saved results\next_level\next_level_seed0.json

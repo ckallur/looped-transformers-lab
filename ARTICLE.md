@@ -13,6 +13,7 @@ How you train a looped transformer decides whether extra loops at inference help
 - **Loop-aware mid-training (the Inkling 2 Mini recipe) sat in between**, at half the training compute of random-depth pretraining.
 - **A learned exit gate learned when the training depth ran out, not when the answer was ready.**
 - **A deep-equilibrium model spent more iterations on harder inputs, linearly**, solved every input up to gap 10 in all three seeds, and half of those at 3× its longest training gap. It was also the most expensive to train.
+- **Follow-up experiments: stopping on convergence works, a penalty doesn't make a model converge.** Random depth stopped on convergence spent 8.5 loops on easy inputs and 33 on hard ones with no gate. A random-depth variant trained with a one-step implicit gradient stopped overthinking and was the strongest on the hardest inputs, 3× longer than training (39% vs 2%), though weaker just past the training range. Adding a convergence penalty to the retrofit and mid-training recipes made them worse.
 
 **Caveat up front:** every comparison here is a toy model of about 0.2M parameters on a synthetic task, trained on a laptop CPU. The section on scaling lays out what it takes to test the same claims on 1B+ models. Code, logs and figures: [github.com/ckallur/looped-transformers-lab](https://github.com/ckallur/looped-transformers-lab).
 
@@ -137,6 +138,41 @@ What the three seeds add:
 - **Seed variance is largest exactly where it matters.** Random depth's OOD accuracy at K = 10 ranged from 54% to 75%, and DEQ's gap-24 accuracy from 25% to 72%. Three seeds separate random depth from the rest; they do not rank P3, P4a and P4b against each other.
 - **Compute.** Random depth used about three times the retrofit's training compute and a sixth of DEQ's. At inference, DEQ also spent up to 60 iterations where random depth peaked at 10.
 
+## Beyond the four paradigms: what made random depth better, and what didn't
+
+The results above point at one property: models whose state converges are the ones that extrapolate. So I tested five ideas that target convergence directly, on the same task, model, data streams and evaluation, three seeds each. Code: [`next_level_lab.py`](next_level_lab.py).
+
+| Idea | What changes |
+| --- | --- |
+| **Stop on convergence** (evaluation only) | Instead of a fixed K, each sequence loops until its largest per-cell state change falls below 0.1%, with a cap of 64 loops. No learned gate. |
+| **P1c, P3c: add a convergence term** | The P1 and P3 recipes, plus a penalty on the state change from one extra loop, plus a "progressive" loss (Bansal et al., 2022): from the detached final state, run 1 to 2K more loops without gradient, then one with gradient, and require the answer to still be right. |
+| **P1+: a better retrofit** | P1 with K drawn from 1–6 each step, a 20× learning rate for the gate and fusion adapter, self-distillation from the same model at 2K loops to K loops, and the convergence term. |
+| **P2j: random depth with an implicit gradient** | P2's random loop count and noise start, but backpropagation through only the last step (Jacobian-free, as in DEQ training), and a learned damping step s ← (1 − a)·s + a·Core(s). At inference: plain iteration vs Anderson acceleration. |
+| **Several attempts** (evaluation only) | 1, 4 or 16 noise starts per input at K = 12, combined by per-cell majority vote or by keeping the most-converged attempt. |
+
+P2 was retrained with its original seeds as a control, and it reproduced the published models exactly on all three seeds.
+
+| Variant | In distribution, K = 16 | Best OOD (each seed's best K) | OOD, stopping on convergence | Loops used, gap 1 → 24 | State change at loop 16 |
+| --- | --- | --- | --- | --- | --- |
+| P1 Retrofit (from above) | 33% (15–48) | 12% (7–22) | – | – | 7 × 10⁻² |
+| P1c Retrofit + convergence term | 0% | 2% (1–3) | 0% | 64 → 64 (cap) | 1 × 10⁻¹ |
+| P1+ Better retrofit | 8% (0–21) | 2% (1–4) | 0% | 64 → 64 (cap) | 8 × 10⁻² |
+| P3 Mid-training (from above) | 80% (46–100) | 24% (21–26) | – | – | 7 × 10⁻² |
+| P3c Mid-training + convergence term | 74% (53–95) | 23% (21–24) | 0% | 64 → 64 (cap) | 7 × 10⁻² |
+| P2 Random depth (from above) | 100% | **68% (60–75)** | 58% (51–65) | 8.5 → 33 | 6 × 10⁻⁶ |
+| **P2j Random depth, implicit gradient** | 100% | 63% (58–66) | **64% (58–67)** | 13.5 → 37 | 3 × 10⁻⁴ |
+
+![Beyond the four paradigms: OOD accuracy vs K for each family, and loops used when stopping on convergence (mean of 3 seeds)](results/next_level/next_level_summary.png)
+
+What held up, and what didn't:
+
+1. **A convergence term cannot add convergence to a fixed-depth recipe.** P1c, P1+ and P3c never settled: their state still changed by 7–13% per loop at loop 16, and every sequence ran to the 64-loop cap. The term made the retrofit worse (P1c collapsed to 0%; P1+ scored below plain P1) and made mid-training degrade faster past K = 10. I tried one term weight (1.0) and did not tune it, so this is a strong negative signal on this task, not a proof. But it agrees with the main results: convergence came from training with random depth, not from asking for it.
+2. **Stopping on convergence works, but only on models that converge.** P2 used 8.5 loops on the easiest inputs and 33 on the hardest, with no gate and no tuning, and every in-distribution input was still solved. Its OOD accuracy under this rule (58%) is below the 68% from picking the best K in hindsight, a choice you cannot make at test time. On models that never settle, the rule simply runs to the cap.
+3. **The implicit gradient trades peak accuracy for no overthinking.** P2j's best fixed-K score is lower than P2's, but its accuracy still rose at K = 24 (63%), while P2 peaked at K = 10 and declined. Stopped on convergence, P2j was the best variant overall (64%), The two split by difficulty. P2 is stronger just past the training range (100% vs 74% at gap 12, 73% vs 56% at gap 16). P2j is far stronger at the extremes: 50% and 39% at gaps 20 and 24, against 13% and 2% for P2. It learned a damping factor of about 0.57 in every seed, and its backward pass covers only one loop instead of four.
+4. **Several attempts and Anderson acceleration added little.** For P2, 16 noise starts gave the same answer as one, which is what a single fixed point predicts. For P2j, a majority vote over 16 starts added about 3 points (50% → 53% at K = 12). Anderson acceleration cut iterations by about 15% on short gaps, but needed more on long ones (60 vs 46 at gap 24) with no accuracy gain.
+
+The upshot: **train with random depth, then let the model stop when its state stops changing.** If inputs far harder than training are expected, the implicit-gradient variant is the safer choice. For inputs just past training, plain random depth is better. Fixes added to fixed-depth recipes did not help.
+
 ## Lessons for practitioners
 
 If you want depth you can dial up at inference, train with variable depth and check that the state actually converges. The rest follows from that.
@@ -147,6 +183,8 @@ If you want depth you can dial up at inference, train with variable depth and ch
 4. **Give gates and loop embeddings their own learning rate.** Zero-initialised scalars move about one learning rate per Adam step. With a 2e-4 base rate and a short run, they barely leave zero.
 5. **Treat a learned exit gate as a learned prior, not an oracle.** The toy gate learned how deep training usually went. Ouro adds a second stage that trains the gate against realised improvement; that stage is the part that would let it track difficulty.
 6. **Check your KV-cache path before trusting any looped generation.** Last-loop caching is the right memory design, but it must be paired with a decoding path that gives earlier loops their context. A silent mismatch here poisons on-policy training data.
+7. **Stop on convergence rather than at a fixed K, once the model converges.** It needs no gate and spends loops in proportion to difficulty. Check convergence first: on a model that never settles, the rule just runs to its cap.
+8. **Don't expect a loss term to fix a fixed-depth recipe.** Adding a convergence penalty to the retrofit and mid-training recipes made them worse here. Change how depth is sampled during training instead.
 
 ## Limitations
 
@@ -157,6 +195,7 @@ These are toy-scale results; treat them as hypotheses to test at scale, not as c
 - **Confounded design choices.** P2, P4a and P4b re-inject the input through a concatenation adapter; P1 and P3 use a gate that starts at zero, as their real-world counterparts do. Injection type and training recipe therefore change together.
 - **Compute is not matched.** Training compute ranges from 0.8M (P1) to 16.0M (P4b) core-block passes × examples. Results are reported beside their compute, not normalised by it.
 - **Simplified recipes.** P4a implements only Ouro's first training stage. P1 fine-tunes the core directly rather than through LoRA, and uses labels rather than an on-policy teacher, because the toy task is not generated token by token.
+- **Untuned follow-ups.** The convergence term, damping and self-distillation in the "Beyond the four paradigms" section were each run at one setting. Their negative results hold for that setting on this task.
 - **Seeds.** Three seeds per variant. Enough to separate the large effects reported here, not to rank variants whose numbers are close.
 - **Experiment 1 is a single, very short run.** Fifteen optimizer steps on three prompts shows the failure mode, not the ceiling of the OPSD retrofit method.
 
@@ -189,6 +228,8 @@ Everything above runs on a laptop CPU from one repository: [github.com/ckallur/l
 | `python looped_paradigms_lab.py --only P2` | One variant | 5–30 minutes, depending on the variant |
 | `python looped_paradigms_lab.py --replot` | Redraw the figures from saved results | Seconds |
 | `python aggregate_seeds.py` | Mean and range across seeds | Seconds |
+| `python next_level_lab.py --seed 0` | Beyond the four paradigms: P2 control, P1c, P3c, P1+, P2j, one seed | About 2–3 hours, mostly evaluation |
+| `python next_level_lab.py --aggregate` | Table and figure across seeds for those runs | About a minute |
 
 Requirements: Python 3.11, PyTorch 2.4 or later (for `nn.RMSNorm`), transformers, peft and matplotlib. On a GPU, Experiment 1 runs in bf16; on a CPU with under 4 GB free, keep the bf16 default. Two environment variables help on small machines: `LOOPED_LAB_SAVE_DIR` moves the 1 GB checkpoint to another drive, and `LOOPED_LAB_FP32=1` switches to fp32 when memory allows.
 
